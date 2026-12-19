@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding Seating Chart Maker – Free, No Sign-Up, Printable</title>
+<meta name="description" content="Plan your wedding seating chart in minutes. Paste your guest list, add round or long tables, drag guests to seats, and print a floor plan plus an alphabetical escort-card list. Free, private, no account.">
+<style>
+  :root{--bg:#faf7f4;--ink:#2b2522;--muted:#7a6f69;--line:#e6ded7;--accent:#b5838d;--accent-d:#8f5f6a;--ok:#6d8b74;--card:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+  header h1{font-family:Georgia,serif;font-weight:normal;font-size:22px;margin:0}
+  header .tag{color:var(--muted);font-size:13px}
+  .app{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 60px)}
+  aside{border-right:1px solid var(--line);padding:16px;background:var(--card);overflow:auto;max-height:calc(100vh - 60px)}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px}
+  h2:first-child{margin-top:0}
+  textarea{width:100%;height:120px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:14px;resize:vertical}
+  input,select{border:1px solid var(--line);border-radius:8px;padding:7px 8px;font:inherit;font-size:14px;background:#fff}
+  button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{background:var(--accent-d)}
+  .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
+  .hint{font-size:12px;color:var(--muted);margin:4px 0}
+  .guest{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin:3px 0;border:1px solid var(--line);border-radius:6px;font-size:14px;background:#fff;cursor:grab;user-select:none}
+  .guest.sel{outline:2px solid var(--accent)}
+  .guest .grp{font-size:11px;color:var(--muted)}
+  #unassigned{min-height:40px;border:1px dashed var(--line);border-radius:8px;padding:4px}
+  main{position:relative;overflow:auto}
+  #floor{position:relative;width:1400px;height:1000px;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:20px 20px}
+  .table{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#fff;border:2px solid var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.06);cursor:move;text-align:center}
+  .table.round{border-radius:50%}
+  .table.rect{border-radius:10px}
+  .table.full{border-color:var(--ok)}
+  .table.over{border-color:#c44}
+  .table .tname{font-family:Georgia,serif;font-size:15px;font-weight:bold;padding:0 6px}
+  .table .count{font-size:11px;color:var(--muted)}
+  .table .tguests{font-size:11px;line-height:1.25;max-height:66%;overflow:hidden;padding:0 8px}
+  .table.drop{background:#fbeff1}
+  .table .x{position:absolute;top:-10px;right:-10px;width:22px;height:22px;border-radius:50%;padding:0;font-size:12px;line-height:1;display:none}
+  .table:hover .x{display:block}
+  #detail{position:fixed;right:16px;bottom:16px;width:280px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.12);display:none}
+  #detail ul{list-style:none;padding:0;margin:8px 0;max-height:240px;overflow:auto}
+  #detail li{display:flex;justify-content:space-between;padding:3px 0;font-size:14px;border-bottom:1px solid #f3eee9}
+  #detail li button{padding:1px 6px;font-size:12px}
+  .pro{background:#fbf3e8;border:1px solid #ecd9bf;border-radius:10px;padding:10px;font-size:13px}
+  .pro b{color:var(--accent-d)}
+  .badge{font-size:11px;background:var(--ok);color:#fff;border-radius:10px;padding:2px 8px}
+  #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;display:none;z-index:9}
+  /* Print */
+  #printArea{display:none}
+  @media print{
+    @page{margin:12mm}
+    header,aside,main,#detail,#toast{display:none!important}
+    .app{display:block;min-height:0}
+    #printArea{display:block}
+    .pfloor{position:relative;page-break-after:always}
+    .pfloor .table{box-shadow:none;cursor:default}
+    .plist{columns:3;column-gap:24px;font-size:12px}
+    .plist div{break-inside:avoid;padding:2px 0;border-bottom:1px dotted #ccc;display:flex;justify-content:space-between}
+    .ptitle{font-family:Georgia,serif;text-align:center;font-size:22px;margin:0 0 10px}
+    .wm{text-align:center;font-size:11px;color:#999;margin-top:10px}
+  }
+  @media (max-width:800px){.app{grid-template-columns:1fr}aside{max-height:none;border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Seating Chart Maker</h1><div class="tag">Free wedding & event seating planner. Saved in your browser, nothing uploaded.</div></div>
+  <div class="row">
+    <span id="proBadge" class="badge" style="display:none">Pro</span>
+    <button id="btnPrint" class="primary">Print / Save PDF</button>
+  </div>
+</header>
+<div class="app">
+  <aside>
+    <h2>1. Event</h2>
+    <input id="eventName" placeholder="e.g. Sam & Alex – June 14" style="width:100%">
+
+    <h2>2. Guests</h2>
+    <textarea id="guestInput" placeholder="One guest per line. Add a group after a comma to keep people together:&#10;Jane Smith, Bride family&#10;John Smith, Bride family&#10;Priya Patel, College"></textarea>
+    <div class="row"><button id="btnAddGuests" class="primary">Add guests</button><button id="btnClearGuests">Remove all</button></div>
+    <div class="hint" id="guestCount"></div>
+
+    <h2>3. Tables</h2>
+    <div class="row">
+      <select id="tShape"><option value="round">Round</option><option value="rect">Long</option></select>
+      <input id="tSeats" type="number" min="1" max="40" value="8" style="width:64px" title="Seats">
+      <span class="hint">seats</span>
+      <input id="tQty" type="number" min="1" max="50" value="1" style="width:56px" title="How many">
+      <button id="btnAddTable">Add</button>
+    </div>
+    <div class="row"><button id="btnAuto">Auto-seat everyone</button><button id="btnUnseat">Unseat all</button></div>
+    <div class="hint">Auto-seat keeps groups at the same table where it can.</div>
+
+    <h2>4. Unseated guests <span id="unCount"></span></h2>
+    <div class="hint">Drag a guest onto a table, or click a guest then click a table.</div>
+    <div id="unassigned"></div>
+
+    <h2>Pro</h2>
+    <div class="pro" id="proBox">
+      Free plan seats up to <b id="freeLimitTxt">40</b> guests and prints with a small footer.<br>
+      <b>Pro, one-time $12:</b> unlimited guests, no footer, CSV export for your caterer or calligrapher.
+      <div class="row" style="margin-top:8px"><a id="buyLink" href="#" target="_blank" rel="noopener"><button class="primary" type="button">Get Pro</button></a></div>
+      <div class="row"><input id="licKey" placeholder="License key" style="flex:1"><button id="btnUnlock">Unlock</button></div>
+    </div>
+    <div class="row"><button id="btnCsv">Export CSV</button><button id="btnReset">Start over</button></div>
+  </aside>
+  <main><div id="floor"></div></main>
+</div>
+<div id="detail"></div>
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* ===== Config: fill these in once the Gumroad product exists ===== */
+const CONFIG = {
+  FREE_GUEST_LIMIT: 40,
+  CHECKOUT_URL: "",            // Gumroad product link, e.g. https://name.gumroad.com/l/seating
+  GUMROAD_PRODUCT_ID: "",      // from the product's Content > License key section
+  LICENSE_API: "https://api.gumroad.com/v2/licenses/verify"
+};
+/* ===================================================================== */
+
+const $ = s => document.querySelector(s);
+const KEY = "seatingChart.v1";
+let state = load() || {event:"", guests:[], tables:[], pro:false, nextId:1};
+let selectedGuest = null;
+
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function uid(){ return state.nextId++; }
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display="none",2600); }
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function limitReached(extra=0){ return !state.pro && state.guests.length+extra > CONFIG.FREE_GUEST_LIMIT; }
+
+function tableSize(t){
+  if(t.shape==="round"){ const d=Math.max(120, Math.min(260, 80+t.seats*12)); return {w:d,h:d}; }
+  return {w:Math.max(160, t.seats*24), h:90};
+}
+function guestsAt(tid){ return state.guests.filter(g=>g.table===tid); }
+
+/* ---- Guests ---- */
+$("#btnAddGuests").onclick = () => {
+  const lines = $("#guestInput").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if(!lines.length) return;
+  let added=0;
+  for(const line of lines){
+    if(limitReached(1)){ toast(`Free plan holds ${CONFIG.FREE_GUEST_LIMIT} guests. Get Pro for unlimited.`); break; }
+    const [name, ...rest] = line.split(",");
+    state.guests.push({id:uid(), name:name.trim().slice(0,80), group:rest.join(",").trim().slice(0,60), table:null});
+    added++;
+  }
+  $("#guestInput").value = "";
+  save(); render(); if(added) toast(`Added ${added} guest${added>1?"s":""}`);
+};
+$("#btnClearGuests").onclick = () => { if(confirmInline("btnClearGuests")){ state.guests=[]; save(); render(); } };
+
+/* Two-click confirm without browser dialogs */
+function confirmInline(id){
+  const b=$("#"+id);
+  if(b.dataset.armed){ delete b.dataset.armed; b.textContent=b.dataset.label; return true; }
+  b.dataset.label=b.textContent; b.dataset.armed="1"; b.textContent="Click again to confirm";
+  setTimeout(()=>{ if(b.dataset.armed){ delete b.dataset.armed; b.textContent=b.dataset.label; } },3000);
+  return false;
+}
+
+/* ---- Tables ---- */
+$("#btnAddTable").onclick = () => {
+  const shape=$("#tShape").value, seats=Math.max(1,Math.min(40,+$("#tSeats").value||8)), qty=Math.max(1,Math.min(50,+$("#tQty").value||1));
+  for(let i=0;i<qty;i++){
+    const n=state.tables.length+1, col=(n-1)%5, row=Math.floor((n-1)/5);
+    state.tables.push({id:uid(), name:"Table "+n, shape, seats, x:40+col*250, y:40+row*240});
+  }
+  save(); render();
+};
+function removeTable(tid){
+  state.guests.forEach(g=>{ if(g.table===tid) g.table=null; });
+  state.tables = state.tables.filter(t=>t.id!==tid);
+  save(); render(); hideDetail();
+}
+function assign(gid, tid){
+  const g=state.guests.find(g=>g.id===gid); if(!g) return;
+  if(tid!=null){ const t=state.tables.find(t=>t.id===tid); if(guestsAt(tid).length>=t.seats && g.table!==tid) toast(`${t.name} is now over capacity`); }
+  g.table=tid; selectedGuest=null; save(); render();
+}
+
+/* Auto-seat: biggest groups first, fill tables with most free seats */
+$("#btnAuto").onclick = () => {
+  if(!state.tables.length){ toast("Add some tables first"); return; }
+  const free = new Map(state.tables.map(t=>[t.id, t.seats-guestsAt(t.id).length]));
+  const unseated = state.guests.filter(g=>g.table==null);
+  const groups = {};
+  unseated.forEach(g=>{ const k=g.group||("__"+g.id); (groups[k]=groups[k]||[]).push(g); });
+  const ordered = Object.values(groups).sort((a,b)=>b.length-a.length);
+  let left=0;
+  for(const grp of ordered){
+    let fit = [...free.entries()].filter(([,f])=>f>=grp.length).sort((a,b)=>a[1]-b[1])[0];
+    if(fit){ grp.forEach(g=>g.table=fit[0]); free.set(fit[0], fit[1]-grp.length); continue; }
+    for(const g of grp){ // split group across roomiest tables
+      const best=[...free.entries()].sort((a,b)=>b[1]-a[1])[0];
+      if(best && best[1]>0){ g.table=best[0]; free.set(best[0],best[1]-1); } else left++;
+    }
+  }
+  save(); render(); toast(left?`${left} guest(s) need more seats`:"Everyone has a seat");
+};
+$("#btnUnseat").onclick = () => { state.guests.forEach(g=>g.table=null); save(); render(); };
+$("#btnReset").onclick = () => { if(confirmInline("btnReset")){ const pro=state.pro, lic=state.license; state={event:"",guests:[],tables:[],pro,license:lic,nextId:1}; save(); render(); } };
+
+/* ---- Render ---- */
+function guestChip(g){
+  const d=el("div","guest"+(selectedGuest===g.id?" sel":""));
+  d.draggable=true;
+  d.appendChild(el("span",null,g.name));
+  if(g.group) d.appendChild(el("span","grp",g.group));
+  d.addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain",String(g.id)));
+  d.addEventListener("click",()=>{ selectedGuest = selectedGuest===g.id?null:g.id; renderUnassigned(); });
+  return d;
+}
+function renderUnassigned(){
+  const box=$("#unassigned"); box.textContent="";
+  const un=state.guests.filter(g=>g.table==null).sort((a,b)=>a.name.localeCompare(b.name));
+  un.forEach(g=>box.appendChild(guestChip(g)));
+  if(!un.length) box.appendChild(el("div","hint",state.guests.length?"Everyone is seated.":"No guests yet."));
+  $("#unCount").textContent = un.length?`(${un.length})`:"";
+}
+function tableNode(t, interactive){
+  const {w,h}=tableSize(t), gs=guestsAt(t.id);
+  const d=el("div","table "+t.shape+(gs.length>t.seats?" over":gs.length===t.seats?" full":""));
+  Object.assign(d.style,{left:t.x+"px",top:t.y+"px",width:w+"px",height:h+"px"});
+  d.appendChild(el("div","tname",t.name));
+  d.appendChild(el("div","count",`${gs.length}/${t.seats}`));
+  const list=el("div","tguests"); gs.forEach(g=>list.appendChild(el("div",null,g.name))); d.appendChild(list);
+  if(!interactive) return d;
+  const x=el("button","x","✕"); x.title="Delete table"; x.addEventListener("click",e=>{e.stopPropagation(); removeTable(t.id);}); d.appendChild(x);
+  d.addEventListener("dragover",e=>{e.preventDefault(); d.classList.add("drop");});
+  d.addEventListener("dragleave",()=>d.classList.remove("drop"));
+  d.addEventListener("drop",e=>{e.preventDefault(); d.classList.remove("drop"); assign(+e.dataTransfer.getData("text/plain"), t.id);});
+  // move table with pointer; a click without movement opens details / places selected guest
+  d.addEventListener("pointerdown",e=>{
+    if(e.target.closest("button")) return;
+    const sx=e.clientX, sy=e.clientY, ox=t.x, oy=t.y; let moved=false;
+    d.setPointerCapture(e.pointerId);
+    const mv=ev=>{ const dx=ev.clientX-sx, dy=ev.clientY-sy; if(Math.abs(dx)+Math.abs(dy)>3) moved=true;
+      t.x=Math.max(0,Math.round((ox+dx)/10)*10); t.y=Math.max(0,Math.round((oy+dy)/10)*10); d.style.left=t.x+"px"; d.style.top=t.y+"px"; };
+    const up=()=>{ d.removeEventListener("pointermove",mv); d.removeEventListener("pointerup",up);
+      if(moved){ save(); } else if(selectedGuest!=null){ assign(selectedGuest,t.id); } else showDetail(t.id); };
+    d.addEventListener("pointermove",mv); d.addEventListener("pointerup",up);
+  });
+  return d;
+}
+function renderFloor(){
+  const f=$("#floor"); f.textContent="";
+  state.tables.forEach(t=>f.appendChild(tableNode(t,true)));
+  if(!state.tables.length){ const h=el("div","hint","Add tables on the left. Drag them to match your venue."); h.style.padding="30px"; f.appendChild(h); }
+}
+function render(){
+  $("#eventName").value=state.event||"";
+  const n=state.guests.length, seated=state.guests.filter(g=>g.table!=null).length, seats=state.tables.reduce((a,t)=>a+t.seats,0);
+  $("#guestCount").textContent = n?`${n} guests · ${seated} seated · ${seats} seats at ${state.tables.length} tables`+(state.pro?"":` · free limit ${CONFIG.FREE_GUEST_LIMIT}`):"";
+  $("#proBadge").style.display=state.pro?"inline":"none";
+  $("#proBox").style.display=state.pro?"none":"block";
+  $("#freeLimitTxt").textContent=CONFIG.FREE_GUEST_LIMIT;
+  if(CONFIG.CHECKOUT_URL) $("#buyLink").href=CONFIG.CHECKOUT_URL;
+  renderUnassigned(); renderFloor();
+  if(openDetail!=null) showDetail(openDetail);
+}
+$("#eventName").addEventListener("input",e=>{ state.event=e.target.value.slice(0,100); save(); });
+
+/* ---- Table detail panel ---- */
+let openDetail=null;
+function hideDetail(){ openDetail=null; $("#detail").style.display="none"; }
+function showDetail(tid){
+  const t=state.tables.find(t=>t.id===tid); if(!t){ hideDetail(); return; }
+  openDetail=tid; const p=$("#detail"); p.textContent=""; p.style.display="block";
+  const name=el("input"); name.value=t.name; name.style.width="100%";
+  name.addEventListener("change",()=>{ t.name=name.value.slice(0,40)||t.name; save(); renderFloor(); });
+  p.appendChild(name);
+  const r=el("div","row"); r.appendChild(el("span","hint","Seats"));
+  const s=el("input"); s.type="number"; s.min=1; s.max=40; s.value=t.seats; s.style.width="64px";
+  s.addEventListener("change",()=>{ t.seats=Math.max(1,Math.min(40,+s.value||t.seats)); save(); render(); });
+  r.appendChild(s); p.appendChild(r);
+  const ul=el("ul");
+  guestsAt(tid).forEach(g=>{ const li=el("li"); li.appendChild(el("span",null,g.name)); const b=el("button",null,"Unseat"); b.addEventListener("click",()=>assign(g.id,null)); li.appendChild(b); ul.appendChild(li); });
+  if(!ul.children.length) ul.appendChild(el("li","hint","No one here yet"));
+  p.appendChild(ul);
+  const c=el("button",null,"Close"); c.addEventListener("click",hideDetail); p.appendChild(c);
+}
+
+/* ---- Print ---- */
+$("#btnPrint").onclick = () => {
+  const pa=$("#printArea"); pa.textContent="";
+  const title=state.event||"Seating Chart";
+  pa.appendChild(el("h1","ptitle",title));
+  // floor plan scaled to page width
+  const maxX=Math.max(400,...state.tables.map(t=>t.x+tableSize(t).w)), maxY=Math.max(300,...state.tables.map(t=>t.y+tableSize(t).h));
+  const scale=Math.min(1, 700/maxX);
+  const wrap=el("div","pfloor"); wrap.style.height=(maxY*scale+20)+"px";
+  const inner=el("div"); Object.assign(inner.style,{position:"relative",width:maxX+"px",height:maxY+"px",transform:`scale(${scale})`,transformOrigin:"0 0"});
+  state.tables.forEach(t=>inner.appendChild(tableNode(t,false)));
+  wrap.appendChild(inner); pa.appendChild(wrap);
+  pa.appendChild(el("h1","ptitle","Find your seat"));
+  const list=el("div","plist");
+  const tn=new Map(state.tables.map(t=>[t.id,t.name]));
+  [...state.guests].sort((a,b)=>a.name.localeCompare(b.name)).forEach(g=>{
+    const r=el("div"); r.appendChild(el("span",null,g.name)); r.appendChild(el("span",null,g.table!=null?tn.get(g.table):"—")); list.appendChild(r);
+  });
+  pa.appendChild(list);
+  if(!state.pro) pa.appendChild(el("div","wm","Made with the free Seating Chart Maker"));
+  window.print();
+};
+
+/* ---- CSV (Pro) ---- */
+$("#btnCsv").onclick = () => {
+  if(!state.pro){ toast("CSV export is a Pro feature"); return; }
+  const tn=new Map(state.tables.map(t=>[t.id,t.name]));
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const rows=[["Guest","Group","Table"],...[...state.guests].sort((a,b)=>a.name.localeCompare(b.name)).map(g=>[g.name,g.group,g.table!=null?tn.get(g.table):""])];
+  const blob=new Blob([rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="seating-chart.csv"; a.click();
+};
+
+/* ---- License unlock (Gumroad license API) ---- */
+$("#btnUnlock").onclick = async () => {
+  const key=$("#licKey").value.trim(); if(!key) return;
+  if(!CONFIG.CHECKOUT_URL){ toast("Pro checkout isn't set up yet"); return; }
+  try{
+    const body=new URLSearchParams({product_id:CONFIG.GUMROAD_PRODUCT_ID, license_key:key, increment_uses_count:"false"});
+    const res=await fetch(CONFIG.LICENSE_API,{method:"POST",body});
+    const data=await res.json();
+    const p=data.purchase||{};
+    if(data.success && !p.refunded && !p.chargebacked && !p.disputed){ state.pro=true; state.license=key; save(); render(); toast("Pro unlocked. Thank you!"); }
+    else toast(data.message||"That key didn't work");
+  }catch(e){ toast("Couldn't reach the license server. Try again."); }
+};
+
+render();
+</script>
+</body>
+</html>
